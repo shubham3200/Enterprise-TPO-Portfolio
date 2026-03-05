@@ -1,0 +1,35 @@
+name: Enterprise IAM CI/CD Pipeline
+
+# 1. THE TRIGGER: This pipeline only runs when a developer tries to push code to the 'main' branch.
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  # 2. THE CONTINUOUS INTEGRATION (CI) GATE
+  build_and_test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v3
+        
+      - name: Setup Python Environment
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+          
+      - name: Install API Dependencies
+        run: pip install fastapi pydantic pytest
+        
+      # The Ultimate PO Gate: If this automated test fails, the deployment stops immediately.
+      - name: Run Automated Security & Unit Tests
+        run: pytest tests/auth_tests.py
+
+  # 3. THE CONTINUOUS DEPLOYMENT (CD) GATE
+  deploy_to_aws:
+    needs: build_and_test # This tells the server: DO NOT deploy unless the tests pass!
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy API Gateway to AWS Production
+        run: echo "Tests passed. Deploying IAM Gateway to secure enterprise cloud environment."
